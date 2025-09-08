@@ -72,13 +72,21 @@
     transition:width .35s ease}
 
   .question{font-size:18px; line-height:1.5}
-  .options{display:grid; gap:10px; margin-top:14px}
+  .options{
+    display:grid; gap:10px; margin-top:14px;
+    align-items:start; justify-items:start; text-align:left;
+  }
+
+  /* >>> Alternativas alinhadas à ESQUERDA <<< */
   .opt{
-    border:1px solid #2a3065; background:#0a0f2c; border-radius:12px; padding:12px; display:flex; gap:10px; align-items:flex-start;
-    cursor:pointer; transition:border .15s, background .15s;
+    border:1px solid #2a3065; background:#0a0f2c; border-radius:12px; padding:12px;
+    display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:center;
+    cursor:pointer; transition:border .15s, background .15s; width:100%;
+    text-align:left; justify-items:start;
   }
   .opt:hover{border-color:#4853c1; background:#0d1436}
-  .opt input{margin-top:3px}
+  .opt input{margin:0; transform:translateY(1px)}
+  .opt div{margin:0}
   .opt.correct{border-color:#087e40; background:#072a1b}
   .opt.wrong{border-color:#992626; background:#2a0d0d}
 
@@ -114,7 +122,7 @@
       <div class="logo">∆</div>
       <div class="title">
         <h1>Quiz — Aplicações de Semelhança de Triângulos & Teorema de Tales</h1>
-        <p>Tempo: <strong>5 min por questão</strong> • 20 questões • avance somente após responder</p>
+        <p>Tempo: <strong>5 min por questão</strong> • 30 questões • avance somente após responder</p>
       </div>
     </header>
 
@@ -163,7 +171,7 @@
             <span class="badge" id="badges"></span>
           </div>
           <div class="meta">
-            <span class="badge">Questão <b id="qnum">1</b>/<span id="qtotal">20</span></span>
+            <span class="badge">Questão <b id="qnum">1</b>/<span id="qtotal">30</span></span>
             <span class="badge timer" id="timer">05:00</span>
           </div>
         </div>
@@ -192,7 +200,7 @@
         </div>
         <div class="kpi">
           <h3>Desempenho</h3>
-          <div class="val" id="rScore">0/20 (0%)</div>
+          <div class="val" id="rScore">0/30 (0%)</div>
           <div class="meta"><span>Tempo total: <b id="rTime">—</b></span></div>
         </div>
       </div>
@@ -213,6 +221,7 @@
 
 <script>
 /* ===================== DADOS DO QUIZ ===================== */
+/* 20 originais + 10 novas (Teorema de Tales) = 30 */
 const QUESTIONS = [
   // 1
   {
@@ -354,6 +363,78 @@ const QUESTIONS = [
     correct: 1,
     tag: "Medida inacessível / Semelhança"
   },
+
+  /* === 10 NOVAS — FOCO EM TEOREMA DE TALES === */
+  // 21
+  {
+    text: "No ∆ABC, trace DE ∥ AC com D ∈ AB e E ∈ BC. Sabendo BA = 9, BD = 6 e BC = 18, calcule BE.",
+    options: ["10 m","11 m","12 m","14 m"],
+    correct: 2, // BE = (BD/BA)*BC = (6/9)*18 = 12
+    tag: "Tales (paralela a um lado)"
+  },
+  // 22
+  {
+    text: "Dois feixes de semirretas com mesma origem O são cortados por paralelas. Em OA, os pontos A1 e A2 estão a 3 cm e 7,5 cm de O. Em OB, B1 está a 4 cm. Determine OB2 para que A1A2 ↔ B1B2.",
+    options: ["8,0 cm","9,0 cm","10,0 cm","12,0 cm"],
+    correct: 2, // OA1/OA2 = 3/7,5 = 0,4 => OB1/OB2 = 0,4 => OB2 = 4/0,4 = 10
+    tag: "Tales (feixes e paralelas)"
+  },
+  // 23
+  {
+    text: "No ∆ABC, uma paralela a AC intercepta AB em D e BC em E. Se AB = 15, AD = 6, BC = 20, então BE vale:",
+    options: ["8,0","8,4","9,0","10,0"],
+    correct: 3, // AD/AB = 6/15 = 0,4 => BE/BC = 0,4 => BE = 8
+    tag: "Tales (proporções em lados)"
+  },
+  // 24
+  {
+    text: "Em um triângulo, traça-se uma paralela ao lado maior que divide os outros dois lados em segmentos proporcionais. Se nos lados, os segmentos medem 4 e 10 num lado e 3 e x no outro (a partir do mesmo vértice), então x vale:",
+    options: ["6,5","7,0","7,5","7,5 (exato)"],
+    correct: 2, // 4/10 = 3/x => x = (10*3)/4 = 7,5
+    tag: "Tales (razões de segmentos)"
+  },
+  // 25
+  {
+    text: "Em dois feixes cortados por três paralelas, sobre uma semirreta medem-se 6 cm e 9 cm; na outra, os segmentos correspondentes medem 8 cm e y. Encontre y.",
+    options: ["10 cm","11 cm","12 cm","13,5 cm"],
+    correct: 2, // 6/9 = 8/y => y = (9*8)/6 = 12
+    tag: "Tales (segmentos correspondentes)"
+  },
+  // 26
+  {
+    text: "No ∆ABC, DE ∥ AC. Se BD = 5, BA = 12 e AC = 18, calcule DE.",
+    options: ["6,5","7,0","7,5","7,5 (exato)"],
+    correct: 2, // DE/AC = BD/BA => DE = 18*(5/12) = 7,5
+    tag: "Tales (lado paralelo)"
+  },
+  // 27
+  {
+    text: "Uma escada está apoiada no muro. Marcando linhas paralelas ao solo no muro, observa-se que a distância da base ao muro é 2,4 m quando a altura alcançada é 3,6 m. Mantendo o ângulo (paralelas), para alcançar 5 m de altura, a base deve ficar a:",
+    options: ["2,8 m","3,0 m","3,2 m","3,33 m"],
+    correct: 3, // base/altura constante => x/5 = 2,4/3,6 => x = (2,4*5)/3,6 = 3,333...
+    tag: "Tales (linhas paralelas/razões)"
+  },
+  // 28
+  {
+    text: "Um topógrafo marca duas estacas A e B numa margem e traça visadas paralelas para medir a largura do rio. Se AO = 4 m e A'O = 6 m (num feixe), e BO = 5 m no outro feixe, então B'O vale:",
+    options: ["6,5 m","7,0 m","7,5 m","7,5 m (exato)"],
+    correct: 2, // AO/A'O = BO/B'O => 4/6 = 5/B' => B' = (6*5)/4 = 7,5
+    tag: "Tales (medida inacessível)"
+  },
+  // 29
+  {
+    text: "Num triângulo, uma paralela a um lado divide os outros em segmentos de 9 cm e 12 cm num lado e de 6 cm e y no outro (mesma ordem a partir do vértice). Determine y.",
+    options: ["7 cm","8 cm","8 cm (exato)","8,5 cm"],
+    correct: 2, // 9/12 = 6/y => y = (12*6)/9 = 8
+    tag: "Tales (proporção de divisão)"
+  },
+  // 30
+  {
+    text: "No ∆ABC, trace DE ∥ AC. Se BE = 14 e BC = 21, então BD/BA vale:",
+    options: ["1/2","2/3","2/5","1/3"],
+    correct: 1, // BE/BC = BD/BA => 14/21 = 2/3
+    tag: "Tales (razão BD/BA)"
+  },
 ];
 
 const PER_QUESTION_SECONDS = 300; // 5 minutos
@@ -402,11 +483,11 @@ $("#btnStart").addEventListener("click", ()=>{
 
 /* ===================== QUIZ ===================== */
 function startQuestion(){
-  // render
   const q = QUESTIONS[state.i];
   $("#qnum").textContent = state.i + 1;
   $("#qindex").textContent = q.tag ? `Tema: ${q.tag}` : "";
   $("#question").textContent = q.text;
+
   const ops = $("#options");
   ops.innerHTML = "";
   q.options.forEach((txt, idx)=>{
@@ -457,7 +538,7 @@ function resetTimer(){
   state.timeLeft = PER_QUESTION_SECONDS;
   updateTimerUI();
 }
-function runTimer(start=false){
+function runTimer(){
   if(state.interval) clearInterval(state.interval);
   state.running = true;
   let last = Date.now();
@@ -470,7 +551,6 @@ function runTimer(start=false){
       state.spentPerQ[state.i] += 1;
       updateTimerUI();
       if(state.timeLeft<=0){
-        // tempo esgotou → avança automaticamente
         clearInterval(state.interval);
         autoAdvance();
       }
@@ -479,13 +559,11 @@ function runTimer(start=false){
 }
 function updateTimerUI(){
   $("#timer").textContent = toMMSS(Math.max(0, state.timeLeft));
-  // cor do tempo quando < 30s
   const t = $("#timer");
   if(state.timeLeft<=30){ t.style.color = "var(--accent-2)"; }
   else { t.style.color = "var(--txt)"; }
 }
 function autoAdvance(){
-  // não selecionado? permanece null (em branco/errada)
   if(state.i < QUESTIONS.length-1){
     state.i++;
     startQuestion();
@@ -507,7 +585,6 @@ $("#btnNext").addEventListener("click", ()=>{
 });
 $("#btnBack").addEventListener("click", ()=>{
   if(state.i>0){
-    // manter tempo gasto, apenas trocar de tela
     if(state.interval) clearInterval(state.interval);
     state.i--;
     startQuestion();
@@ -541,7 +618,6 @@ function renderResult(){
   $("#rScore").textContent = `${score}/${total} (${percent}%)`;
   $("#rTime").textContent = toMMSS(totalTime);
 
-  // lista de revisão
   const list = $("#reviewList");
   list.innerHTML = "";
   QUESTIONS.forEach((q, idx)=>{
@@ -558,6 +634,7 @@ function renderResult(){
           const cls = (j === q.correct) ? "correct" : (chosen ? "wrong" : "");
           return `
             <div class="opt ${cls}" style="cursor:default">
+              <input type="radio" disabled ${chosen?"checked":""}/>
               <div><b>${"abcd"[j]})</b> ${opt}</div>
             </div>
           `;
@@ -574,7 +651,6 @@ function renderResult(){
 }
 
 $("#btnRetry").addEventListener("click", ()=>{
-  // reset total
   state.i = 0;
   state.answers.fill(null);
   state.spentPerQ.fill(0);
@@ -587,3 +663,4 @@ $("#btnPrint").addEventListener("click", ()=> window.print());
 </script>
 </body>
 </html>
+
