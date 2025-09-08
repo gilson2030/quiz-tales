@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Quiz — Semelhança de Triângulos & Teorema de Tales</title>
+<style>
+  :root{
+    --bg-1:#0f1021;
+    --bg-2:#1a1c3a;
+    --card:#111325;
+    --txt:#eef2ff;
+    --muted:#b7c0ff;
+    --accent:#8b5cf6; /* roxo */
+    --accent-2:#fbbf24; /* amarelo */
+    --ok:#22c55e;
+    --bad:#ef4444;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+    color:var(--txt);
+    background: radial-gradient(1200px 800px at 20% 10%, #1f2248 0%, var(--bg-1) 45%, var(--bg-2) 100%);
+    min-height:100svh;
+  }
+  .container{max-width:1000px; margin:0 auto; padding:24px}
+  header{
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:16px
+  }
+  .logo{
+    width:44px; height:44px; border-radius:12px; background:
+    linear-gradient(135deg,var(--accent),#6d28d9 60%, var(--accent-2));
+    display:grid; place-items:center; font-weight:800; box-shadow:0 10px 30px #0004;
+  }
+  .title h1{margin:0; font-size:clamp(18px,3.2vw,28px)}
+  .title p{margin:2px 0 0; color:var(--muted); font-size:14px}
+  .card{
+    background:linear-gradient(180deg,#0e1024bb,#090b1acc);
+    border:1px solid #293068;
+    border-radius:18px; box-shadow:0 12px 30px #0006;
+    padding:20px; backdrop-filter: blur(6px);
+  }
+  .grid{display:grid; gap:16px}
+  @media(min-width:800px){ .grid-2{grid-template-columns:1fr 1fr} }
+
+  /* form inicial */
+  .form-row{display:grid; gap:10px}
+  label{font-size:14px; color:var(--muted)}
+  input{
+    width:100%; padding:14px 12px; border-radius:12px; border:1px solid #2a3065; background:#05061a; color:var(--txt);
+    outline:none; transition:border .2s, box-shadow .2s
+  }
+  input:focus{border-color:#5560d8; box-shadow:0 0 0 4px #5560d822}
+  .btn{
+    appearance:none; border:none; padding:14px 18px; border-radius:12px; cursor:pointer; font-weight:700;
+    background: linear-gradient(135deg, var(--accent), #6d28d9);
+    color:white; box-shadow:0 10px 25px #0007; transition:transform .06s ease, filter .2s;
+  }
+  .btn:hover{filter:brightness(1.04)}
+  .btn:active{transform:translateY(1px)}
+  .btn.secondary{background:#10153a; border:1px solid #2a3065; color:var(--txt)}
+  .btn.ghost{background:transparent; border:1px dashed #374181; color:var(--muted)}
+  .btnbar{display:flex; gap:10px; flex-wrap:wrap}
+
+  /* quiz */
+  .statusbar{display:grid; gap:10px; margin-bottom:14px}
+  .status-top{display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap}
+  .badge{font-size:12px; padding:6px 10px; background:#12173a; border:1px solid #2a3065; border-radius:999px; color:var(--muted)}
+  .timer{font-variant-numeric:tabular-nums; font-weight:800}
+  .progress{height:12px; background:#0a0d22; border:1px solid #27306a; border-radius:999px; overflow:hidden}
+  .progress>div{height:100%; width:0%; background:linear-gradient(90deg, var(--accent-2), var(--accent));
+    transition:width .35s ease}
+
+  .question{font-size:18px; line-height:1.5}
+  .options{display:grid; gap:10px; margin-top:14px}
+  .opt{
+    border:1px solid #2a3065; background:#0a0f2c; border-radius:12px; padding:12px; display:flex; gap:10px; align-items:flex-start;
+    cursor:pointer; transition:border .15s, background .15s;
+  }
+  .opt:hover{border-color:#4853c1; background:#0d1436}
+  .opt input{margin-top:3px}
+  .opt.correct{border-color:#087e40; background:#072a1b}
+  .opt.wrong{border-color:#992626; background:#2a0d0d}
+
+  .index{font-size:13px; color:var(--muted)}
+  .meta{display:flex; gap:8px; flex-wrap:wrap; color:var(--muted); font-size:13px}
+
+  /* resultado */
+  .score-box{
+    display:grid; gap:14px; grid-template-columns:1fr; align-items:center
+  }
+  @media(min-width:800px){
+    .score-box{grid-template-columns: 1fr 1fr}
+  }
+  .kpi{background:#0a0f2c; border:1px solid #2a3065; border-radius:14px; padding:14px}
+  .kpi h3{margin:0 0 2px; font-size:14px; color:var(--muted)}
+  .kpi .val{font-size:28px; font-weight:800}
+
+  .review{margin-top:16px; display:grid; gap:12px}
+  details{background:#0a0f2c; border:1px solid #2a3065; border-radius:12px; padding:12px}
+  summary{cursor:pointer; font-weight:700}
+
+  /* impressão limpa */
+  @media print{
+    body{background:#fff; color:#000}
+    .card{background:#fff; border-color:#ddd; box-shadow:none}
+    .btn, header .logo{display:none !important}
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">∆</div>
+      <div class="title">
+        <h1>Quiz — Aplicações de Semelhança de Triângulos & Teorema de Tales</h1>
+        <p>Tempo: <strong>5 min por questão</strong> • 20 questões • avance somente após responder</p>
+      </div>
+    </header>
+
+    <!-- TELA INICIAL -->
+    <section id="screen-start" class="card grid grid-2">
+      <div class="grid">
+        <div class="form-row">
+          <label for="aluno">Nome do aluno</label>
+          <input id="aluno" type="text" placeholder="Ex.: Maria Souza" />
+        </div>
+        <div class="form-row">
+          <label for="prof">Professor(a)</label>
+          <input id="prof" type="text" placeholder="Ex.: Prof. Gilson B. Batista" />
+        </div>
+        <div class="form-row">
+          <label for="materia">Matéria / Disciplina</label>
+          <input id="materia" type="text" placeholder="Ex.: Matemática" />
+        </div>
+        <div class="btnbar" style="margin-top:8px">
+          <button class="btn" id="btnStart">Começar Quiz</button>
+          <button class="btn ghost" id="btnDemo">Preencher exemplo</button>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="kpi">
+          <h3>Instruções</h3>
+          <ul style="margin:6px 0 0 18px; line-height:1.6">
+            <li>Marque uma alternativa para liberar o botão <b>Próxima</b>.</li>
+            <li>O tempo zera? A questão é enviada em branco e o quiz <b>avança automaticamente</b>.</li>
+            <li>Você pode usar <b>Voltar</b> para revisar antes de finalizar.</li>
+          </ul>
+        </div>
+        <div class="kpi">
+          <h3>Objetivo</h3>
+          <p style="margin:6px 0 0">Avaliar compreensão de <b>semelhança de triângulos</b>, <b>Teorema de Tales</b> e aplicações (sombras, escalas, topografia, ótica, maquetes, mapas etc.).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TELA DO QUIZ -->
+    <section id="screen-quiz" class="card" style="display:none">
+      <div class="statusbar">
+        <div class="status-top">
+          <div class="meta">
+            <span class="badge" id="who"></span>
+            <span class="badge" id="badges"></span>
+          </div>
+          <div class="meta">
+            <span class="badge">Questão <b id="qnum">1</b>/<span id="qtotal">20</span></span>
+            <span class="badge timer" id="timer">05:00</span>
+          </div>
+        </div>
+        <div class="progress"><div id="progressBar"></div></div>
+      </div>
+
+      <div class="index" id="qindex"></div>
+      <div class="question" id="question"></div>
+      <div class="options" id="options"></div>
+
+      <div class="btnbar" style="margin-top:14px">
+        <button class="btn secondary" id="btnBack">Voltar</button>
+        <div style="flex:1"></div>
+        <button class="btn secondary" id="btnFinish" style="display:none">Finalizar</button>
+        <button class="btn" id="btnNext" disabled>Próxima</button>
+      </div>
+    </section>
+
+    <!-- TELA DE RESULTADO -->
+    <section id="screen-result" class="card" style="display:none">
+      <h2 style="margin-top:0">Resultado</h2>
+      <div class="score-box">
+        <div class="kpi">
+          <h3>Aluno</h3><div class="val" id="rAluno">—</div>
+          <div class="meta"><span id="rProf">—</span> • <span id="rMat">—</span></div>
+        </div>
+        <div class="kpi">
+          <h3>Desempenho</h3>
+          <div class="val" id="rScore">0/20 (0%)</div>
+          <div class="meta"><span>Tempo total: <b id="rTime">—</b></span></div>
+        </div>
+      </div>
+
+      <div class="btnbar" style="margin:14px 0 4px">
+        <button class="btn" id="btnPrint">Imprimir / Salvar PDF</button>
+        <button class="btn secondary" id="btnRetry">Refazer</button>
+      </div>
+
+      <div class="review">
+        <details open>
+          <summary>Revisar respostas (mostrar gabarito)</summary>
+          <div id="reviewList" style="margin-top:10px; display:grid; gap:10px"></div>
+        </details>
+      </div>
+    </section>
+  </div>
+
+<script>
+/* ===================== DADOS DO QUIZ ===================== */
+const QUESTIONS = [
+  // 1
+  {
+    text: "No mesmo instante, um poste de 2 m faz sombra de 0,8 m. Uma árvore próxima faz sombra de 3,6 m. Qual a altura da árvore?",
+    options: ["6,5 m","7,5 m","9,0 m","8,2 m"],
+    correct: 2,
+    tag: "Sombras / Proporcionalidade"
+  },
+  // 2
+  {
+    text: "Largura de rio por triângulos semelhantes: em um arranjo padrão de Tales, obtém-se ∆CDE ∼ ∆CBA com correspondência DE ↔ AB e CD ↔ CB. Sabendo AB = 12 m, CB = 9 m e CD = 6 m, qual é DE?",
+    options: ["6,0 m","7,5 m","8,0 m","9,0 m"],
+    correct: 2,
+    tag: "Tales / Medida Inacessível"
+  },
+  // 3
+  {
+    text: "Em uma maquete na escala 1:200, um prédio real tem 36 m de altura. Qual deve ser a altura do prédio na maquete?",
+    options: ["12 cm","18 cm","20 cm","24 cm"],
+    correct: 1,
+    tag: "Escala / Maquete"
+  },
+  // 4
+  {
+    text: "Um bastão de 1,2 m projeta sombra de 0,9 m. Ao mesmo tempo, um obelisco projeta 7,2 m de sombra. A altura do obelisco é:",
+    options: ["8,8 m","9,6 m","10,2 m","7,5 m"],
+    correct: 1,
+    tag: "Sombras"
+  },
+  // 5
+  {
+    text: "Escada e projeção: uma escada projeta base 1,5 m e altura 2,4 m (mesmo ângulo). Outra escada projeta base 2,0 m. Qual a projeção vertical correspondente?",
+    options: ["2,6 m","3,0 m","3,2 m","3,6 m"],
+    correct: 2,
+    tag: "Razões iguais (tangente)"
+  },
+  // 6
+  {
+    text: "Câmera pinhole: um objeto de 1,5 m a 3 m do orifício forma imagem de 5 cm no sensor. A 2 m, qual será o tamanho da imagem (mesmo sensor)?",
+    options: ["3,0 cm","3,3 cm","3,5 cm","3,33 cm"],
+    correct: 3,
+    tag: "Óptica Geométrica"
+  },
+  // 7
+  {
+    text: "Projetor: a imagem tem 1,2 m de altura quando o projetor está a 2,5 m da tela. Mantendo o mesmo ângulo, qual será a altura a 3,75 m?",
+    options: ["1,44 m","1,6 m","1,8 m","2,0 m"],
+    correct: 2,
+    tag: "Proporção direta"
+  },
+  // 8
+  {
+    text: "Clinômetro com espelho no chão a 5 m da base de um prédio. Os olhos do observador estão a 1,6 m de altura e a 1 m do espelho. Qual a altura do prédio (despreze altura do espelho)?",
+    options: ["6,0 m","7,5 m","8,0 m","8,0 m"],
+    correct: 3,
+    tag: "Espelho plano / Semelhança"
+  },
+  // 9
+  {
+    text: "Na foto de uma maquete, uma régua de 15 cm aparece com 3 cm e a “torre” com 7,2 cm. Qual é a altura da torre na maquete (real, em cm)?",
+    options: ["36 cm","30 cm","28,8 cm","24 cm"],
+    correct: 0,
+    tag: "Escala em foto"
+  },
+  // 10
+  {
+    text: "No mapa, a escala é 1:50 000. A distância entre duas cidades no mapa é 3,4 cm. Qual a distância real?",
+    options: ["1,7 km","2,0 km","17,0 km","34,0 km"],
+    correct: 0,
+    tag: "Mapa / Escala"
+  },
+  // 11
+  {
+    text: "Uma ponte real tem 250 m. Em uma maquete 1:500, qual o comprimento na maquete?",
+    options: ["25 cm","50 cm","40 cm","60 cm"],
+    correct: 1,
+    tag: "Maquete / Escala"
+  },
+  // 12
+  {
+    text: "Um drone a 40 m de altura projeta sombra de 25 m. Um prédio ao lado projeta 60 m de sombra no mesmo horário. Altura do prédio?",
+    options: ["80 m","92 m","96 m","100 m"],
+    correct: 2,
+    tag: "Sombras"
+  },
+  // 13
+  {
+    text: "Um poste vertical de 6 m projeta sombra de 3 m. Um mastro no mesmo local projeta 4 m de sombra. Altura do mastro?",
+    options: ["7,0 m","7,5 m","8,0 m","8,5 m"],
+    correct: 2,
+    tag: "Sombras"
+  },
+  // 14
+  {
+    text: "Largura de rua: por semelhança, x/3 = (altura da janela)/2. Se a janela está a 5 m do chão, qual a largura x da rua?",
+    options: ["6,5 m","7,0 m","7,5 m","8,0 m"],
+    correct: 2,
+    tag: "Semelhança / Proporções"
+  },
+  // 15
+  {
+    text: "Foto aérea: um poste padrão de 9 m aparece com 3 mm. Um prédio aparece com 12 mm. Altura do prédio?",
+    options: ["30 m","32 m","34 m","36 m"],
+    correct: 3,
+    tag: "Escala em imagens"
+  },
+  // 16
+  {
+    text: "Rampa: altura/base = 1,2/6. Em uma maquete com base 2 m, qual deve ser a altura para manter a inclinação?",
+    options: ["0,3 m","0,4 m","0,5 m","0,6 m"],
+    correct: 1,
+    tag: "Razões / Inclinação"
+  },
+  // 17
+  {
+    text: "Espelho no chão a 2,5 m da estátua. Uma pessoa de 1,7 m, a 1,25 m do espelho, vê o topo refletido. Qual a altura da estátua?",
+    options: ["3,4 m","3,6 m","4,0 m","4,25 m"],
+    correct: 0,
+    tag: "Espelho plano / Semelhança"
+  },
+  // 18
+  {
+    text: "No desenho técnico, uma viga de 4,5 m é representada com 9 cm. Qual a escala do desenho?",
+    options: ["1:25","1:50","1:75","1:100"],
+    correct: 1,
+    tag: "Escala"
+  },
+  // 19
+  {
+    text: "Um telhado isósceles forma triângulos semelhantes. O triângulo grande tem base 8 m e altura 3 m; o menor tem base 5 m. Qual a altura do menor?",
+    options: ["1,5 m","1,8 m","1,875 m","2,0 m"],
+    correct: 2,
+    tag: "Semelhança (k = 5/8)"
+  },
+  // 20
+  {
+    text: "De um ponto A, uma estaca de 2 m fincada a 5 m de A alinha-se com o topo de um penhasco cuja base está a 50 m de A. Estime a altura do penhasco.",
+    options: ["18 m","20 m","22 m","25 m"],
+    correct: 1,
+    tag: "Medida inacessível / Semelhança"
+  },
+];
+
+const PER_QUESTION_SECONDS = 300; // 5 minutos
+/* ===================== ESTADO ===================== */
+let state = {
+  aluno: "", prof: "", materia: "",
+  i: 0,
+  answers: Array(QUESTIONS.length).fill(null), // índice marcado 0..3
+  timeLeft: PER_QUESTION_SECONDS,
+  spentPerQ: Array(QUESTIONS.length).fill(0),
+  running: false,
+  interval: null,
+};
+
+/* ===================== UTIL ===================== */
+const $ = sel => document.querySelector(sel);
+const fmt = s => s.toString().padStart(2,'0');
+const toMMSS = sec => `${fmt(Math.floor(sec/60))}:${fmt(sec%60)}`;
+function scrollTopSmooth(){ window.scrollTo({top:0, behavior:'smooth'}); }
+
+/* ===================== TELA INICIAL ===================== */
+$("#btnDemo").addEventListener("click", ()=>{
+  $("#aluno").value = "Aluno Exemplo";
+  $("#prof").value = "Prof. Gilson B. Batista";
+  $("#materia").value = "Matemática — Semelhança de Triângulos";
+});
+$("#btnStart").addEventListener("click", ()=>{
+  const aluno = $("#aluno").value.trim();
+  const prof = $("#prof").value.trim();
+  const materia = $("#materia").value.trim();
+  if(!aluno || !prof || !materia){
+    alert("Preencha Nome do aluno, Professor e Matéria para começar.");
+    return;
+  }
+  state.aluno = aluno; state.prof = prof; state.materia = materia;
+  $("#who").textContent = `${aluno} • ${materia}`;
+  $("#badges").textContent = `Professor(a): ${prof}`;
+  $("#qtotal").textContent = QUESTIONS.length;
+  $("#screen-start").style.display = "none";
+  $("#screen-quiz").style.display = "block";
+  state.i = 0;
+  state.answers.fill(null);
+  state.spentPerQ.fill(0);
+  startQuestion();
+});
+
+/* ===================== QUIZ ===================== */
+function startQuestion(){
+  // render
+  const q = QUESTIONS[state.i];
+  $("#qnum").textContent = state.i + 1;
+  $("#qindex").textContent = q.tag ? `Tema: ${q.tag}` : "";
+  $("#question").textContent = q.text;
+  const ops = $("#options");
+  ops.innerHTML = "";
+  q.options.forEach((txt, idx)=>{
+    const id = `q${state.i}opt${idx}`;
+    const wrap = document.createElement("label");
+    wrap.className = "opt";
+    wrap.innerHTML = `
+      <input type="radio" name="q${state.i}" id="${id}" value="${idx}" />
+      <div><b>${"abcd"[idx]})</b> ${txt}</div>
+    `;
+    ops.appendChild(wrap);
+  });
+
+  // recuperar seleção anterior
+  if(state.answers[state.i] !== null){
+    const prev = state.answers[state.i];
+    const input = document.getElementById(`q${state.i}opt${prev}`);
+    if(input){ input.checked = true; $("#btnNext").disabled = false; }
+  } else {
+    $("#btnNext").disabled = true;
+  }
+
+  // botões
+  $("#btnBack").disabled = (state.i === 0);
+  $("#btnNext").style.display = (state.i === QUESTIONS.length-1) ? "none" : "inline-block";
+  $("#btnFinish").style.display = (state.i === QUESTIONS.length-1) ? "inline-block" : "none";
+
+  // listeners de opção
+  document.querySelectorAll(`input[name="q${state.i}"]`).forEach(inp=>{
+    inp.addEventListener("change", ()=>{
+      state.answers[state.i] = parseInt(inp.value,10);
+      $("#btnNext").disabled = false;
+    });
+  });
+
+  // barra de progresso
+  const progress = ((state.i)/QUESTIONS.length)*100;
+  $("#progressBar").style.width = `${progress}%`;
+
+  // timer
+  resetTimer();
+  runTimer(true);
+
+  scrollTopSmooth();
+}
+
+function resetTimer(){
+  state.timeLeft = PER_QUESTION_SECONDS;
+  updateTimerUI();
+}
+function runTimer(start=false){
+  if(state.interval) clearInterval(state.interval);
+  state.running = true;
+  let last = Date.now();
+  state.interval = setInterval(()=>{
+    const now = Date.now();
+    const elapsed = Math.floor((now - last)/1000);
+    if(elapsed>=1){
+      last = now;
+      state.timeLeft -= 1;
+      state.spentPerQ[state.i] += 1;
+      updateTimerUI();
+      if(state.timeLeft<=0){
+        // tempo esgotou → avança automaticamente
+        clearInterval(state.interval);
+        autoAdvance();
+      }
+    }
+  }, 250);
+}
+function updateTimerUI(){
+  $("#timer").textContent = toMMSS(Math.max(0, state.timeLeft));
+  // cor do tempo quando < 30s
+  const t = $("#timer");
+  if(state.timeLeft<=30){ t.style.color = "var(--accent-2)"; }
+  else { t.style.color = "var(--txt)"; }
+}
+function autoAdvance(){
+  // não selecionado? permanece null (em branco/errada)
+  if(state.i < QUESTIONS.length-1){
+    state.i++;
+    startQuestion();
+  } else {
+    finishQuiz();
+  }
+}
+
+// navegação
+$("#btnNext").addEventListener("click", ()=>{
+  if(state.answers[state.i] === null){
+    alert("Selecione uma alternativa para avançar.");
+    return;
+  }
+  if(state.i < QUESTIONS.length-1){
+    state.i++;
+    startQuestion();
+  }
+});
+$("#btnBack").addEventListener("click", ()=>{
+  if(state.i>0){
+    // manter tempo gasto, apenas trocar de tela
+    if(state.interval) clearInterval(state.interval);
+    state.i--;
+    startQuestion();
+  }
+});
+$("#btnFinish").addEventListener("click", ()=>{
+  if(state.answers[state.i] === null){
+    if(!confirm("Você não marcou esta questão. Deseja finalizar mesmo assim?")) return;
+  }
+  finishQuiz();
+});
+
+function finishQuiz(){
+  if(state.interval) clearInterval(state.interval);
+  $("#screen-quiz").style.display = "none";
+  renderResult();
+  $("#screen-result").style.display = "block";
+  scrollTopSmooth();
+}
+
+/* ===================== RESULTADO ===================== */
+function renderResult(){
+  const corrects = QUESTIONS.map((q, idx)=> state.answers[idx] === q.correct);
+  const score = corrects.filter(Boolean).length;
+  const total = QUESTIONS.length;
+  const percent = Math.round((score/total)*100);
+  const totalTime = state.spentPerQ.reduce((a,b)=>a+b,0);
+  $("#rAluno").textContent = state.aluno || "—";
+  $("#rProf").textContent = state.prof || "—";
+  $("#rMat").textContent = state.materia || "—";
+  $("#rScore").textContent = `${score}/${total} (${percent}%)`;
+  $("#rTime").textContent = toMMSS(totalTime);
+
+  // lista de revisão
+  const list = $("#reviewList");
+  list.innerHTML = "";
+  QUESTIONS.forEach((q, idx)=>{
+    const u = state.answers[idx];
+    const isCorrect = (u === q.correct);
+    const block = document.createElement("div");
+    block.className = "kpi";
+    block.innerHTML = `
+      <div class="meta">Questão ${idx+1} • ${q.tag || ""} • Tempo: ${toMMSS(state.spentPerQ[idx])}</div>
+      <div style="margin:6px 0 8px; font-weight:700">${q.text}</div>
+      <div style="display:grid; gap:6px">
+        ${q.options.map((opt, j)=> {
+          const chosen = (u === j);
+          const cls = (j === q.correct) ? "correct" : (chosen ? "wrong" : "");
+          return `
+            <div class="opt ${cls}" style="cursor:default">
+              <div><b>${"abcd"[j]})</b> ${opt}</div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+      <div style="margin-top:8px">
+        <span class="badge" style="border-color:${isCorrect? '#118b4a':'#992626'}; color:${isCorrect? '#95ffbf':'#ffb7b7'}">
+          ${isCorrect ? "Acertou" : "Errou"}
+        </span>
+      </div>
+    `;
+    list.appendChild(block);
+  });
+}
+
+$("#btnRetry").addEventListener("click", ()=>{
+  // reset total
+  state.i = 0;
+  state.answers.fill(null);
+  state.spentPerQ.fill(0);
+  $("#screen-result").style.display = "none";
+  $("#screen-quiz").style.display = "block";
+  startQuestion();
+});
+$("#btnPrint").addEventListener("click", ()=> window.print());
+
+</script>
+</body>
+</html>
